@@ -36,9 +36,10 @@ abstract class MinimapWidgetMixin {
     }
 
     @ModifyExpressionValue(method = "renderHud", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;getYRot()F", remap = true))
-    private float auram$smoothHeading(float yaw) {
-        return auram$heading.update(System.nanoTime(), yaw);
+            target = "Lnet/minecraft/client/player/LocalPlayer;getYRot()F", ordinal = 0, remap = true))
+    private float auram$minimapHeading(float playerYaw) {
+        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        return auram$heading.update(System.nanoTime(), playerYaw, camera.isDetached(), camera.getYRot());
     }
 
     @Inject(method = "renderHud", at = @At(value = "INVOKE",

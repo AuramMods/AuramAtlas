@@ -9,7 +9,15 @@ public final class CompassHeading {
     private float start;
     private float target;
 
-    public float update(long now, float yaw) {
+    public float update(long now, float playerYaw, boolean thirdPerson, float cameraYaw) {
+        if (thirdPerson) {
+            reset();
+            return cameraYaw;
+        }
+        return smooth(now, playerYaw);
+    }
+
+    private float smooth(long now, float yaw) {
         if (!initialized) {
             initialized = true;
             input = start = target = yaw;
