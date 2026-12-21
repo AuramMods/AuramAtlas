@@ -5,6 +5,8 @@ import art.arcane.auram.map.client.FullscreenChunkClaims;
 import art.arcane.auram.ui.motion.FullscreenMapFling;
 import art.arcane.auram.map.client.RegionMapSurfaceAccess;
 import art.arcane.auram.weather.WeatherRadarLayer;
+import art.arcane.auram.weather.client.WeatherClient;
+import art.arcane.auram.weather.client.WeatherRadarTexture;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -129,6 +131,15 @@ abstract class LargeMapNavigationMixin extends BaseScreen implements FullscreenC
     @WrapMethod(method = "mousePressed")
     private boolean auram$beginDrag(MouseButton button, Operation<Boolean> original) {
         auram$stopPanning();
+        if (!auram$claims.active() && button.isLeft() && Screen.hasAltDown()
+                && WeatherClient.surveyRank() >= 3 && WeatherRadarTexture.showFallout()) {
+            var field = WeatherClient.radarWindow(true);
+            var destination = auram$claimUnderMouse(auram$mouseX(), auram$mouseY());
+            if (field != null && dimension.dimension.equals(field.dimension()) && destination != null) {
+                WeatherRadarTexture.mark(destination.x, destination.z);
+                return true;
+            }
+        }
         if (auram$claims.active() && (button.isLeft() || button.isRight())) {
             double x = auram$mouseX();
             double y = auram$mouseY();
@@ -221,7 +232,7 @@ abstract class LargeMapNavigationMixin extends BaseScreen implements FullscreenC
     @Unique
     private ChunkPos auram$claimUnderMouse(double x, double y) {
         if (anyModalPanelOpen() || x < 0 || x >= regionPanel.width || y < AuramMenu.BAR_HEIGHT || y >= regionPanel.height
-                || auram$claims.overStatus(x, y, width, AuramMenu.BAR_HEIGHT)) return null;
+                || auram$claims.active() && auram$claims.overStatus(x, y, width, AuramMenu.BAR_HEIGHT)) return null;
         for (var widget : getWidgets()) {
             if (widget != regionPanel && widget.shouldDraw() && widget.isMouseOver()) return null;
         }

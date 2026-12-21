@@ -45,9 +45,10 @@ public final class WeatherRadar extends Widget {
     @Override
     public boolean shouldDraw() {
         var layer = WeatherRadarTexture.visibleLayer();
-        var view = WeatherClient.radarWindow(layer == WeatherRadarLayer.FLUX);
+        boolean fallout = WeatherRadarTexture.showFallout();
+        var view = WeatherClient.radarWindow(fallout || layer == WeatherRadarLayer.FLUX);
         return view != null && map.currentDimension().equals(view.dimension())
-                && layer != WeatherRadarLayer.OFF;
+                && (fallout || layer != WeatherRadarLayer.OFF);
     }
 
     @Override
@@ -76,6 +77,10 @@ public final class WeatherRadar extends Widget {
             @Override
             public boolean shouldDraw() {
                 var dimension = map.currentDimension();
+                if (candidate == WeatherRadarLayer.RADIATION) {
+                    var field = WeatherClient.radarWindow(true);
+                    return field != null && dimension.equals(field.dimension()) && WeatherRadarTexture.canUse(candidate);
+                }
                 boolean dust = WeatherNetwork.isDustDimension(dimension);
                 var view = WeatherClient.radarWindow(false);
                 boolean localWeather = view != null && view.dimension().equals(dimension);
@@ -90,7 +95,8 @@ public final class WeatherRadar extends Widget {
 
             @Override
             public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-                boolean selected = WeatherConfig.RADAR_LAYER.get() == candidate;
+                boolean selected = candidate == WeatherRadarLayer.RADIATION ? WeatherRadarTexture.showFallout()
+                        : WeatherConfig.RADAR_LAYER.get() == candidate;
                 int border = selected ? candidate.accent : 0xff596d82;
                 int fill = selected ? 0xed29495b : isMouseOver() ? 0xe9293749 : 0xd1202a38;
                 graphics.fill(x, y, x + w, y + h, border);
@@ -106,6 +112,14 @@ public final class WeatherRadar extends Widget {
                         ? "auram.map.radar.sandstorm" : candidate.titleKey;
                 list.add(Component.translatable(key));
                 list.add(Component.translatable(key + ".legend"));
+                if (candidate == WeatherRadarLayer.RADIATION) {
+                    if (WeatherClient.surveyRank() >= 2) {
+                        list.add(Component.translatable(key + (WeatherConfig.RADIATION_CLICKS.get() ? ".mute" : ".unmute")));
+                    }
+                    if (WeatherClient.surveyRank() >= 3) list.add(Component.translatable(key + ".mark"));
+                    list.add(Component.translatable(WeatherRadarTexture.routeKey()));
+                    return;
+                }
                 if (WeatherClient.radarWindow(candidate == WeatherRadarLayer.FLUX) == null) {
                     list.add(Component.translatable("auram.map.radar.unavailable"));
                 }
@@ -113,6 +127,13 @@ public final class WeatherRadar extends Widget {
 
             @Override
             public void onClicked(MouseButton button) {
+                if (candidate == WeatherRadarLayer.RADIATION && button.isRight() && isEnabled() && WeatherClient.surveyRank() >= 2) {
+                    var clicks = WeatherConfig.RADIATION_CLICKS;
+                    clicks.set(!clicks.get());
+                    clicks.save();
+                    playClickSound();
+                    return;
+                }
                 if (!button.isLeft() || !isEnabled()) return;
                 playClickSound();
                 WeatherRadarTexture.toggle(candidate);
