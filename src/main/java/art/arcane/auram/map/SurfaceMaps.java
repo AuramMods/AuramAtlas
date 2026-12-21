@@ -36,7 +36,8 @@ public final class SurfaceMaps {
 
     @SubscribeEvent
     public static void onStarting(ServerAboutToStartEvent event) {
-        if (AtlasConfig.server().surfaceMapEnabled.get()) {
+        AtlasConfig config = AtlasConfig.server();
+        if (config != null && config.surfaceMapEnabled.get()) {
             store = new SurfaceTileStore(event.getServer().getWorldPath(LevelResource.ROOT).resolve("auram-surface-map"));
             streaming = new SurfaceMapStreaming(store);
         }

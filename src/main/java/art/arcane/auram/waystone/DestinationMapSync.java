@@ -22,16 +22,17 @@ import java.util.Map;
 public final class DestinationMapSync {
     private static final int HOME = 1;
     private static final int WARP = 2;
-    private static boolean dirty;
 
     private DestinationMapSync() {}
 
     public static void changed() {
-        dirty = true;
+        Events.dirty = true;
     }
 
     @Mod.EventBusSubscriber(modid = AuramAtlas.MOD_ID)
     public static final class Events {
+        private static boolean dirty;
+
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void playerJoined(PlayerEvent.PlayerLoggedInEvent event) {
             if (event.getEntity() instanceof ServerPlayer player && ModList.get().isLoaded("ftbessentials")) send(player);
