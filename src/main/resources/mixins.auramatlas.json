@@ -37,6 +37,7 @@
     "ftbchunks.LargeMapNavigationMixin",
     "ftbchunks.FullscreenClaimScreenMixin",
     "ftbchunks.FullscreenClaimSyncMixin",
+    "ftbchunks.MapRegionReadPixelsMixin",
     "ftbchunks.MapRegionSavePixelsMixin",
     "ftbchunks.MapRegionSurfaceMixin",
     "ftbchunks.MapTileFadeMixin",

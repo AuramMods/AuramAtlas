@@ -1,5 +1,6 @@
 package art.arcane.auramatlas.mixin;
 
+import net.minecraftforge.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -12,6 +13,10 @@ import java.util.Set;
 public final class AtlasMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.equals("art.arcane.auramatlas.mixin.ftbchunks.MapRegionReadPixelsMixin")) {
+            return FMLLoader.getLoadingModList().getMods().stream()
+                    .anyMatch(mod -> mod.getModId().equals("ftbchunks") && mod.getVersion().toString().equals("2001.3.6"));
+        }
         String optionalTarget = optionalTarget(mixinClassName);
         if (optionalTarget == null) return true;
         try {
